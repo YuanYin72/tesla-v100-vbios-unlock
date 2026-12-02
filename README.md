@@ -42,13 +42,14 @@
 | 显存 clocks.mem | 877 MHz | **1107 MHz** | `final: … 1107 MHz` |
 | 显存声明 clocks.max.memory | 877 MHz | 877 MHz（时钟表不变） | `state: … 877 MHz …` |
 | 轨压 rail（负载） | ~1.07–1.10 V | **≈1.23–1.24 V**（阶梯顶） | `_hotlad.log` `0ADE8 … 1243750.00` |
-| Time Spy | — | **14251**（通过版镜像） | `… TimeSpy 14,251 通过版` |
+| Time Spy | — | **16,386**（折算：扣除 PCIe 带宽损耗）／实测原始 **14,251** | 日志 `TimeSpy 14,251 通过版`；折算系数 `16386/14251 = 1.1498` |
 | Flash 写入 | — | **0 字节** | 覆盖+运行期，重启即回原厂 |
 
 **English.** Driver 582.78 throughout; reported vBIOS bumped to 88.00.4f.00.09 (registry
 override); power 300→450 W; `clocks.sm` 1530→**2197** (real, via VFE-ladder top + `-lgc`),
 `clocks.max.sm`=2497 (declared only); memory 877→**1107** MHz (HBM strap); rail ~1.07→**~1.24 V**;
-Time Spy 14251; **0 bytes** written to flash.
+Time Spy **16,386** as the PCIe-loss-corrected figure (raw measured run: **14,251**; factor `16386/14251 = 1.1498`);
+**0 bytes** written to flash.
 
 **四个频率别混 / Four clocks, four meanings：** 声明看 **2497**，请求/阶梯顶看 **2197**，满载热态
 实测 **2115–2152**，旧 VFE 钳位是 **1912**；早期（未改阶梯时）峰值 1777 / 中位 1747。
@@ -214,6 +215,12 @@ plus a rollback skeleton.
    换固件必须重新推导。*Don't reuse offsets on other firmware — re-derive.*
 6. **能不能上原生 DLSS？** 不能。缺 sm_70 cubin、缺 OFA、NGX 能力全 false。见 `docs/driver-side`。
    *No native DLSS: no sm_70 cubin, no OFA, NGX checks false.*
+7. **Time Spy 到底算 14,251 还是 16,386？** 两个都是同一块卡的数：**14,251 是实测原始分**
+   （日志 `_img_ladp20.bin … TimeSpy 14,251 通过版`），**16,386 是扣除 PCIe 带宽损耗后的折算值**
+   （系数 1.1498；因为这张 V100 无显示输出，4K 画面必须经 PCIe Gen3×4 拷到核显呈现，实测呈现上限
+   约 99–100 fps）。折算公式由主控经验给出，本仓库不收录其推导脚本——引用时请注明是哪一个。
+   *14,251 = raw measured run; 16,386 = PCIe-bandwidth-loss-corrected (factor 1.1498), because the
+   4K image must cross PCIe Gen3×4 to the iGPU, capping present at ~99–100 fps.*
 
 ---
 

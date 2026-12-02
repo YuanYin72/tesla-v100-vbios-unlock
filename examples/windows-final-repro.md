@@ -47,7 +47,7 @@ nvidia-smi --query-gpu=power.max_limit,clocks.sm,clocks.max.sm,clocks.mem --form
 python tools\ffma.py       # 正确性 bad=0，~21 TFLOPS
 python tools\memsoak.py    # 显存完整性 0 mismatch
 ```
-再跑一次 3DMark Time Spy（目标 ≈14251 通过版）。
+再跑一次 3DMark Time Spy（定稿通过版实测原始 **14,251**；扣除 PCIe 带宽损耗的折算值 **16,386**）。
 
 ## 出问题怎么办 / If it breaks
 

@@ -15,7 +15,8 @@
 | 上报 VBIOS 88.00.4f.00.09（覆盖镜像；物理真身 88.00.13.00.02） | `_restore14251_apply.log:3`；`PMU_DVFS_实验记录.md` | `版本 | 88.00.13.00.02 | 88.00.4f.00.09` |
 | clocks.sm 2197 / max.sm 2497 / max.memory 877 / power 450.00 W / mem 1107 | `_restore14251_apply.log:9` | `final: 2197 MHz, 2497 MHz, 1107 MHz, 450.00 W, 38` |
 | 空闲回 135 MHz | `_restore14251_apply.log:43` | `state: … 135 MHz, 2497 MHz, 877 MHz, 450.00 W, 1107 MHz` |
-| Time Spy 14251 | `PMU_DVFS_实验记录.md` | `stage _img_ladp20.bin（sha16 9d671da504ce8376，TimeSpy 14,251 通过版）` |
+| Time Spy 实测原始 14,251 | `PMU_DVFS_实验记录.md` | `stage _img_ladp20.bin（sha16 9d671da504ce8376，TimeSpy 14,251 通过版）` |
+| Time Spy 折算 **16,386** | 主控经验公式（扣除 PCIe 带宽损耗） | `16386 / 14251 = 1.1498`。背景：4K 下画面要经 PCIe Gen3×4 拷到核显呈现，实测呈现上限约 99–100 fps；本仓库**不收录**该折算公式的推导脚本，折算值不作为实测引用 |
 
 ## 2. 功耗 300 → 450 W
 

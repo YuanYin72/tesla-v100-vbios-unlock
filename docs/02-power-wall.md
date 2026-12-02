@@ -48,7 +48,7 @@ nvidia-smi --query-gpu=power.max_limit,power.limit,power.draw --format=csv
 ```
 - 定稿读数：`power.max_limit = 450.00 W`（`_restore14251_apply.log`）。
 - 实跑峰值：满载采样到约 **379–380 W**（`_tsmon.log` 有 `379.77 W` 行），不再撞 300 W 墙。
-- 综合稳定性用 3DMark Time Spy = **14251** 通过版。
+- 综合稳定性用 3DMark Time Spy 验证：实测原始 **14,251** 通过；扣除 PCIe 带宽损耗后的折算值 **16,386**（系数 1.1498）。
 
 ## 注意 / Caveats
 

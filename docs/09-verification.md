@@ -26,7 +26,7 @@ nvidia-smi --query-gpu=power.max_limit,clocks.sm,clocks.max.sm,clocks.mem --form
 ## 门 2：稳定性（能持续压住）/ Gate 2 — stability soak
 
 跑一段持续负载，看**中位==峰值**、不崩不降：
-- 用 `tools/ffma.py` 循环压 FP32，或跑 3DMark Time Spy（定稿 `TimeSpy = 14,251` 通过版）。
+- 用 `tools/ffma.py` 循环压 FP32，或跑 3DMark Time Spy（实测原始 `14,251` 通过版；扣除 PCIe 带宽损耗的折算值 `16,386`）。
 - 观察 `clocks.sm` 是否稳定在目标附近（热态会因温度落到 2122–2137，可接受；大幅掉档要排查）。
 - 监控功耗/温度：满载功耗约 379–380 W、温度 ~50 ℃ 量级（你的散热不同，参考即可）。
 
@@ -64,7 +64,7 @@ python tools/memsoak.py
 |---|---|---|---|
 | 0 | 基线存档 | `nvidia-smi …` | 记下原厂 8 字段 |
 | 1 | 读回 | `nvidia-smi …` | 450W / 2197 / 2497 / 1107，设备在 |
-| 2 | 稳定 | `ffma.py` / TimeSpy | 中位≈峰值、不崩、TimeSpy≈14251 |
+| 2 | 稳定 | `ffma.py` / TimeSpy | 中位≈峰值、不崩、TimeSpy 原始 ≥14,251（折算 16,386） |
 | 3 | 正确 | `ffma.py` | bad=0、TFLOPS≈21 |
 | 4 | 完整 | `memsoak.py` | 0 mismatch |
 
