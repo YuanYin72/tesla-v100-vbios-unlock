@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 先读验收与免责声明 / Read verification & disclaimer first
+    url: https://github.com/YuanYin72
+    about: 动手前请先读 docs/09-verification.md 和 DISCLAIMER.md；本仓库不含任何固件/驱动二进制。

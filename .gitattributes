@@ -1,0 +1,27 @@
+# 统一换行：仓库内文本一律 LF，Windows 脚本可保留 CRLF
+* text=auto eol=lf
+
+# PowerShell / batch 在 Windows 上习惯 CRLF
+*.ps1 text eol=crlf
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# shell / python / js / md 用 LF
+*.sh  text eol=lf
+*.py  text eol=lf
+*.js  text eol=lf
+*.md  text eol=lf
+*.json text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+
+# 二进制/大文件（本仓库应不含，防御性声明）
+*.rom  binary
+*.bin  binary
+*.dmp  binary
+*.zip  binary
+*.png  binary
+*.jpg  binary
+*.exe  binary
+*.dll  binary
+*.sys  binary

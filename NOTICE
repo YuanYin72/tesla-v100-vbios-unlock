@@ -1,0 +1,38 @@
+Tesla V100-SXM2 vBIOS Unlock — 实测记录仓库
+================================================
+
+Copyright (C) 2026 YuanYin72 and contributors.
+
+本仓库以 GNU General Public License v3.0（见 LICENSE）发布。
+
+这是什么 / What this is
+------------------------------------------------
+本仓库记录在一块 Tesla V100-SXM2-16GB（GV100，PCI 10de:1db1，驱动 582.78，
+上报固件 88.00.4f.00.09）上，把功耗墙 300→450 W、SM 频率天花板抬到并实跑
+2197 MHz（声明 2497）、轨压抬到 VFE 阶梯顶 ≈1.24 V、HBM 显存 strap 改成
+N=82→1107 MHz 的完整实测、证据与可复现步骤。
+This repository documents a hands-on, fully-measured unlock of a Tesla
+V100-SXM2-16GB: power wall 300→450 W, sustained SM ~2197 MHz (declared 2497),
+rail to the VFE-ladder top (~1.24 V), and HBM strap N=82 → 1107 MHz.
+
+本仓库不含任何 NVIDIA 版权/专有文件 / No NVIDIA files
+------------------------------------------------
+本仓库**不包含**任何 NVIDIA 固件、vBIOS 镜像（.rom/.bin）、驱动安装包、DLL 或
+其他专有二进制。所有脚本只处理**使用者自己 dump 的**镜像。仓库内不存在可直接
+刷写的东西。
+This repository contains **no** NVIDIA firmware, no vBIOS image (.rom/.bin), no
+driver package, no DLL and no other proprietary binary. Every script operates
+only on an image **you dump yourself**. Nothing here is directly flashable.
+
+第三方 / Third party
+------------------------------------------------
+见 THIRD_PARTY_NOTICES.md。本仓库不 vendor、不摘抄任何第三方源码或 license 正文，
+仅以链接与事实引用方式致谢。
+See THIRD_PARTY_NOTICES.md. No third-party source or license text is vendored or
+copied; references are links + factual citations only.
+
+无担保 / No warranty
+------------------------------------------------
+按 GPL-3.0 第 15、16 条，本程序不提供任何担保。硬件实验风险自负，见 DISCLAIMER.md。
+Per GPL-3.0 §15–16 there is NO WARRANTY. Hardware experiments are at your own
+risk; see DISCLAIMER.md.

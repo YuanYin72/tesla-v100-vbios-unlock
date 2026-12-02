@@ -1,0 +1,41 @@
+# 本仓库不应含任何固件/二进制/大日志。以下为防御性忽略规则。 / Defensive ignores.
+*.rom
+*.bin
+*.dmp
+*.zip
+*.7z
+*.png
+*.jpg
+*.jpeg
+*.bmp
+*.csv
+*.html
+*.exe
+*.dll
+*.sys
+*.obj
+*.pdb
+
+# 大日志 / 实验产物
+*.log
+!docs/**/*.md
+_bwonly.txt
+_memdiv_low.txt
+_*.out
+
+# 本地 dump / 备份目录（你自己的镜像放这里，不要提交）
+/reference-dumps/
+/my-dump/
+/out/
+scratch/
+
+# 编辑器 / 系统
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.swp
+
+# === python ===
+__pycache__/
+*.py[cod]
