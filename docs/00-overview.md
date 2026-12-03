@@ -65,6 +65,9 @@ vBIOS 覆盖**把功耗行改到 450 W、把 `max.sm` 声明写到 2497、把 VF
 
 - 所有数字**只在一块** Tesla V100-SXM2-16GB + 驱动 **582.78** + 上报固件 **88.00.4f.00.09**
   上验证过。换固件/换卡**必须重新推导偏移**（payload 偏移、VFE 表位置、xbar 寄存器、strap 寄存器）。
+- **上报 4f ≠ 物理 13**：本卡物理 EEPROM 是 `88.00.13.00.02`（2017-06-28，镜像 323,584 B），
+  4f 只是覆盖镜像的版本；两套固件的块边界与字段坐标都不同，**不能互相套用**
+  （见 [`11-base-image-4f-vs-13.md`](11-base-image-4f-vs-13.md)）。
 - 轨压「≈1.24 V」是 **VFE 阶梯顶**；实际满载随温度在 **1.11–1.24 V** 漂移（低温更低）。不要把
   「阶梯上限」当成「任何工况恒 1.24 V」。
 - 显存带宽 **1016.3 GB/s** 是 `_bwonly` 的 `current` 读数；`_memsoak` 场景记 **1008 GB/s**。都是
@@ -86,5 +89,7 @@ vBIOS 覆盖**把功耗行改到 450 W、把 `max.sm` 声明写到 2497、把 VF
 | 惰性字段与被否决路线 | [`07-negative-results.md`](07-negative-results.md) |
 | 擦空事故、跨 SKU 事故、四条教训 | [`08-flashing-lessons.md`](08-flashing-lessons.md) |
 | 验收门：读回/稳定/正确性/完整性 | [`09-verification.md`](09-verification.md) |
+| 定稿镜像的 18 条补丁 + 校验和规则（无固件本体） | [`10-firmware-patch.md`](10-firmware-patch.md) |
+| 4f 与 13 是两套固件、为什么 13 打不了 4f 的补丁 | [`11-base-image-4f-vs-13.md`](11-base-image-4f-vs-13.md) |
 | 每个数字 → 源文件 → 原话 | [`SOURCES.md`](SOURCES.md) |
 | 驱动侧 / DLSS（非硬件） | [`driver-side/README.md`](driver-side/README.md) |

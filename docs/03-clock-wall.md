@@ -28,8 +28,10 @@
 
 - **VFE 阶梯（voltage-frequency ladder）**：PMU 在一条**离散 7.5 MHz 栅格**的档位表里，按
   电压/功耗/温度条件择档。阶梯顶端（DMEM 128 行 `f_max`）= 2197——这是「真跑能到多高」的天花。
-- **clkprog / Max Clocks**：`Max Clocks = min(XBAR, 1912)`。`1912` 是 Image0 clkprog 的 max，
-  也是 VFE slot14 那个 1912 常量钳位的来源。想越过 1912，必须改 slot14 钳位 / 声明。
+- **clkprog / Max Clocks**：`Max Clocks = min(XBAR, slot14 钳位)`。原厂 `1912` 是 Image0 clkprog
+  的 max，也是 VFE slot14 那个常量钳位的来源。定稿把 slot14（`0x318E7`）与 P 表 4 处 TLV 都
+  写到 **2500**、XBAR/SYS/GPC/ENTRY0 静态表同步写 2500/625，于是 `min(2500, 2500)`
+  → 上报 **2497**（7.5 MHz 栅格）。改动清单见 [`10-firmware-patch.md`](10-firmware-patch.md)。
 - **PMU 授予（grant）**：真正决定「此刻给多少 MHz」的是 PMU 按阶梯 + 功耗/温度选的档，不是你请求多少。
 - **XBAR / SYS 静态表**（payload `0x31597/0x315E9`）：影响 `Max Clocks` 上报与真实可跑上限（见 `04`）。
 - **`-lgc 0,2197`**：把 SM 的请求上限钉在 2197。**没有它**，即便阶梯能到 2197，驱动默认请求也

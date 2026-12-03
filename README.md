@@ -2,7 +2,7 @@
 
 ![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-blue)
 ![Hardware](https://img.shields.io/badge/hardware-Tesla%20V100--SXM2--16GB%20%28GV100%29-76B900)
-![No firmware](https://img.shields.io/badge/firmware%20in%20repo-none%20%E2%80%94%20dump%20your%20own-critical)
+![No firmware](https://img.shields.io/badge/firmware%20in%20repo-none%20%E2%80%94%20patches%20only-critical)
 ![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20Linux-lightgrey)
 ![Flash writes](https://img.shields.io/badge/bytes%20written%20to%20flash-0-success)
 
@@ -11,9 +11,13 @@
 
 > [!CAUTION]
 > **① 本仓库不含任何固件 / 驱动二进制。** 没有 `.rom`、没有 `.bin`、没有 payload 镜像、没有
-> 驱动安装包、没有 DLL。所有脚本只处理**你自己 dump 出来的**镜像。想复现，先 dump 自己的卡。
-> **No firmware/driver binaries.** Nothing here is flashable; every script only touches an
-> image **you dump yourself**.
+> 驱动安装包、没有 DLL。**改了什么**以**补丁清单**的形式发布：18 条字节 + 校验和规则，见
+> [`firmware/4f-ladp20.patch.json`](firmware/4f-ladp20.patch.json) 与 [`docs/10`](docs/10-firmware-patch.md)。
+> 注意：**本卡物理 EEPROM 是 88.00.13.00.02，dump 出来的是 13，不是 4f**——4f 基座得从别处取得，
+> 见 [`docs/11`](docs/11-base-image-4f-vs-13.md)。
+> **No firmware/driver binaries.** What changed ships as a patch manifest (18 byte patches +
+> checksum rule). The card's physical EEPROM is 88.00.13.00.02 — dumping it does **not** give you
+> the 4f base; see `docs/11`.
 
 > [!CAUTION]
 > **② 这是会让机器起不来的硬件实验。** 本项目**物理刷写过、真的把一颗 vBIOS 芯片擦空过一次**
@@ -118,8 +122,12 @@ frequency, native DLSS.
 # 0) 备份（用你自己的 dump 工具；示例占位名）
 #    nvflash --save backup.rom   或 GPU-Z → Save BIOS
 
-# 1) 生成/准备 payload（从你自己的 dump 得到 450W/VFE 镜像；占位名 payload.bin）
-python tools\build_payload.py --help
+# 1) 先取得 88.00.4F.00.09 基座镜像（本卡物理是 13，dump 不出来；见 docs/11）
+#    然后按补丁清单重建定稿 payload，并对 sha256：
+python tools\build_4f_payload.py --rom  STOCK_4F.rom  --out ..\payload.bin `
+    --expect 9d671da504ce8376fc67d0b78b36622e06c43ccd1f97c74b24e36253c35a726c
+#    （已有 payload 也可以：--payload STOCK_4F.bin）
+#    payload 的字段细节见 docs/10；只改功耗行可用 tools\build_payload.py --help
 
 # 2) 写覆盖（Class\vbios + nvlddmkm\Parameters\vbios=1），然后设备重启
 powershell -ExecutionPolicy Bypass -File tools\stage_vbios.ps1 -Payload .\payload.bin
@@ -155,10 +163,16 @@ nvidia-smi -rgc                                   # 撤销锁频
 | 功耗 rated（u32,mW） | `0x32A8F`（=`0x3348F`，+0x0A00 镜像） | 300000 | **450000** | ✅ 层① |
 | 功耗 max（u32,mW） | `0x32A93`（=`0x33493`） | 300000 | **450000** | ✅ 层① |
 | SM 声明上限 | payload `max.sm` | 1530 | 2497 | ⚠️ 只改上报 |
-| VFE 轨压上限 eq2（三处全等） | `0x317BF / 0x317C3 / 0x317C7` | 出厂 1,125,000（中间镜像 1,206,250） | **1,243,750**（VID code 127 顶格） | ✅ 层①，**须同时改 eq17 的 c2** 才真生效 |
-| VFE slot14 的 1912 钳位 | `0x318E8`（f32；上游文档记作 `0x322E7`） | 1912 | 2200 | ⚠️ 抬它只改上报 |
-| XBAR 静态表 | `0x31597` | 382 | 478 | ⚠️ 上报/上限 |
-| SYS 静态表 | `0x315E9` | 382 | 478 | ⚠️ 同上 |
+| 声明最高频 TLV（u16，4 处全等） | `0x748D / 0x74F9 / 0x7514 / 0x752F` | 1912 | **2500** | ⚠️ 只改上报（2500 按 7.5 MHz 栅格报成 2497） |
+| VFE 轨压上限 eq2（三处全等） | `0x317BF / 0x317C3 / 0x317C7` | 出厂 1,125,000（中间镜像 1,206,250 / 1,243,750） | **1,275,500** | ✅ 层①，**须同时改 eq17 的 c1** 才真生效 |
+| VFE slot0 的 lo / hi / c0 / 斜率 | `0x3178F / 0x31793 / 0x31797 / 0x3179B`（f32，非 4 字节对齐） | 1,025,000 / 1,068,750 / 1,139,843.75 / −1,093.75 | **1,125,000 / 1,275,500 / 1,290,000 / −100.0** | ✅ 层①，温度退压不再从 r127 掉档 |
+| VFE 轨道范围声明 max | `0x316E2`（`{min,max}` 对的 max 项） | 1,175,000 | **1,282,000** | ⚠️ 只改声明 |
+| VFE eq17 的 c0 / c1 | `0x3192F` / `0x31933` | 0.0 / 0.0100747 | **−1123.7894 / 0.011375** | ✅ 层①，c1 是抬阶梯顶的杠杆 |
+| VFE slot14 的 1912 钳位 | `0x318E8`（f32 落在 `0x318E7`；上游文档记作 `0x322E7`） | 1912 | **2500**（定稿镜像 f32 = 2500.0；早期草案记 2200.0） | ⚠️ 抬它只改上报 |
+| XBAR 静态表 | `0x31597` | `0x85FA` / 382 | **`0x89C4` / 625**（`0x89C4` = 标志位 `0x8000` \| 2500） | ⚠️ 上报/上限 |
+| SYS 静态表 | `0x315E9` | `0x85FA` / 382 | **`0x89C4` / 625** | ⚠️ 同上 |
+| GPC_HDR / GPC_R1 静态表 | `0x3156E` / `0x315C0` | 1312 / 328 | **2500 / 625** | ⚠️ 只改 Applications 上报 |
+| ENTRY0_Q（= 时钟/4） | `0x31523` | 382 | **625** | ⚠️ 随 XBAR 同步 |
 | HBM strap（N） | BAR0 `0x98BC98` | N=65（877） | **N=82（1107）** | ✅ 层② |
 | xbar0 分频（M） | BAR0 `0x136404` | M=27 | **M=22** | ✅ 层② |
 | xbarE 分频（M） | BAR0 `0x136E04`（`0x136E50` 副本） | M=27（VBIOS init 写 `0xB901001B`） | **M=22** → ~1740 MHz | ✅ 层② |
@@ -169,6 +183,12 @@ nvidia-smi -rgc                                   # 撤销锁频
 strap and the two xbar M dividers are real runtime registers (layer ②). `max.sm`, XBAR/SYS table,
 slot14 clamp and A0/P38 are report-only or inert.
 
+> **`1,243,750 µV` 是 VID 网格 r127 的实测顶格电压**（`450000 + 127·6250`）。定稿把 eq2 抬到
+> **1,275,500**，已经**高于整张网格**——所以定稿里 eq2 不再是约束，满载实跑顶格仍是 r127。
+> 别把「eq2 的上限」当成「实际能到的电压」。
+> *1,243,750 µV is the measured top of the VID grid (r127). The final image lifts eq2 to
+> 1,275,500 — above the whole grid — so eq2 is no longer the binding constraint; r127 still is.*
+
 ---
 
 ## 目录结构 / Layout
@@ -177,8 +197,10 @@ slot14 clamp and A0/P38 are report-only or inert.
 README.md  LICENSE(GPL-3.0)  NOTICE  DISCLAIMER.md  THIRD_PARTY_NOTICES.md
 CONTRIBUTING.md  SECURITY.md  CHANGELOG.md  .gitignore  .gitattributes  .github/
 docs/        00 总览 · 01 注入 · 02 功耗 · 03 频率 · 04 xbar · 05 轨压 · 06 显存
-             07 否决 · 08 刷写教训 · 09 验收 · SOURCES · driver-side/
+             07 否决 · 08 刷写教训 · 09 验收 · 10 固件补丁 · 11 4f/13 基座 · SOURCES · driver-side/
+firmware/    4f-ladp20.patch.json —— 补丁清单（18 条字节 + 校验和规则），**不含固件本体**
 tools/       清洗后的运行期工具（mempll/xbset/pllset/rail/ffma/memsoak…）+ 覆盖装载/回滚脚本
+             + build_4f_payload.py（按清单重建定稿 payload 并核对 sha256）
 examples/    windows-final-repro.md · linux-repro.md · rollback.ps1
 ```
 

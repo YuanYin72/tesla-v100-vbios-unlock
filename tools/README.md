@@ -46,6 +46,7 @@
 | `mk_c2.py` | 改 eq17.c0+c2 削平台 | `0x3192F/0x31937`+校验 | 05 | `<base> <c0> <c2> <out>` | 用原镜像 |
 | `mk_vtop.py` | 改 eq17.c0 抬整条阶梯 | `0x3192F`+校验 | 05 | 改 BASE | 用原镜像 |
 | `build_payload.py` | 构建 payload 的功耗行/静态表部分（默认 450 W） | 功耗 u32 / xbar 静态表 | 02 | `--power` | 用原镜像 |
+| `build_4f_payload.py` | 按补丁清单重建定稿 payload 并核对 sha256 | `firmware/4f-ladp20.patch.json` 的 18 条 + 3 个块尾 | 10 | `--rom`/`--payload` `--out` `[--expect]` | 基座只读，输出另存 |
 
 ## 覆盖装载 / 回滚 / Apply & rollback
 
@@ -57,6 +58,9 @@
 
 > 文件名约定：`build_payload.py` 默认把功耗目标设 450 W；VFE 电压阶梯镜像用 `mk_*` / `ladpin.py`
 > 另行生成。所有 `_img_*.bin` 是**你自己的**镜像占位名。
+> `build_4f_payload.py` 只吃 `88.00.4F.00.09` 基座：本卡物理 EEPROM 是 `88.00.13.00.02`，
+> 送进来会被**拒绝**（见 `docs/11-base-image-4f-vs-13.md`）；定稿重建的 sha256 必须等于
+> `9d671da504ce8376…5a726c`（见 `docs/10-firmware-patch.md`）。
 
 ## 编码约定 / Encoding
 

@@ -24,12 +24,18 @@
 
 ## payload 镜像 / The payload blob
 
-定稿用的镜像是 `_img_ladp20.bin`，327,680 字节，sha256 前缀 `9d671da504ce8376…`，即
-「TimeSpy 14,251 通过版」。它是在原厂 dump 基础上，改了功耗行（450 W）+ VFE 电压阶梯
-（见 `05-voltage-rail.md`）+ `max.sm` 声明（见 `03-clock-wall.md`）等若干字段得到的。
+定稿用的镜像是 `_img_ladp20.bin`，327,680 字节，sha256
+`9d671da504ce8376fc67d0b78b36622e06c43ccd1f97c74b24e36253c35a726c`，即「TimeSpy 14,251
+通过版」。它是在**原厂 4f 基座**（sha256 `7477117852ba0533…`）上改了功耗行（450 W）+ VFE
+电压阶梯（见 `05-voltage-rail.md`）+ `max.sm` 声明（见 `03-clock-wall.md`）得到的——全部改动
+只有 **18 条内容补丁 + 3 个块尾**（触及 76 字节，实际与基座不同的字节 69 个），逐条列在
+[`../firmware/4f-ladp20.patch.json`](../firmware/4f-ladp20.patch.json)。
 
-你可以用 `tools/build_payload.py` 从**自己的 dump** 生成同类镜像（它会按行/字段定位并写入
-`rated`、`max` 等；默认目标 450 W）。**绝不要**用来历不明的镜像。
+重建方式：`python tools/build_4f_payload.py --rom STOCK_4F.rom --out payload.bin --expect
+9d671da5…`（规则见 [`10-firmware-patch.md`](10-firmware-patch.md)）。**基座必须是 88.00.4F.00.09**：
+本卡物理 EEPROM 是 `88.00.13.00.02`，dump 不出来 4f（见
+[`11-base-image-4f-vs-13.md`](11-base-image-4f-vs-13.md)）。只改功耗行的轻量路线仍可用
+`tools/build_payload.py`。**绝不要**用来历不明的镜像。
 
 ## 怎么装 / How to apply
 

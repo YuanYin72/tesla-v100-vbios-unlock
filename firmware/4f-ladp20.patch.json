@@ -1,0 +1,378 @@
+{
+  "schema": "v100-vbios-patch/1",
+  "title": "4f-ladp20: 88.00.4F.00.09 payload -> 450 W / VFE-top image (18 content patches + 3 block tails)",
+  "title_zh": "4f-ladp20：从 88.00.4F.00.09 基座重建定稿 payload（18 条内容补丁 + 3 个块尾）",
+
+  "why_a_manifest": {
+    "zh": "仓库不放固件本体，只放「怎么从一个公开可得的基座算出定稿镜像」的完整描述：字节级 offset + old/new + 校验和规则。任何人拿到一份 88.00.4F.00.09 基座，都能用 tools/build_4f_payload.py 复现出同一个 sha256。",
+    "en": "The repo ships no firmware: only the recipe (byte offsets, old/new bytes, checksum rule) that turns a 88.00.4F.00.09 base into the final image. Anyone holding that base can reproduce the exact sha256 with tools/build_4f_payload.py."
+  },
+
+  "base": {
+    "file_kind": "payload",
+    "note": "payload = NVGI container[0x0A00:0x50A00]; both slices are byte-identical to the standalone stock payload",
+    "length": 327680,
+    "sha256": "7477117852ba053331915b5bc8c6bb278ebfb69cda6631b95916c13340e93cf3",
+    "version_string": "88.00.4F.00.09",
+    "version_ascii_case_insensitive": true,
+    "version_offset_payload": 193,
+    "version_offset_payload_hex": "0x0C1",
+    "version_offset_rom": 2753,
+    "version_offset_rom_hex": "0xAC1",
+    "container": {
+      "magic": "NVGI",
+      "length": 330240,
+      "length_hex": "0x50A00",
+      "sha256": "88ab94ac77beb8301a49e94a183cba7d481e49d43d992712171a06b25f16361b",
+      "payload_slice": "rom[0x0A00:0x50A00]"
+    }
+  },
+
+  "target": {
+    "length": 327680,
+    "sha256": "9d671da504ce8376fc67d0b78b36622e06c43ccd1f97c74b24e36253c35a726c",
+    "version_string": "88.00.4F.00.09",
+    "known_as": "_img_ladp20.bin (TimeSpy 14,251 pass run)",
+    "sha256_source": "PMU_DVFS_实验记录.md `_restore14251_stage.log:2`: `blob len=327680 sha256=9d671da504ce8376fc67d0b78b36622e06c43ccd1f97c74b24e36253c35a726c`"
+  },
+
+  "coordinate_space": {
+    "patches_are_in": "payload",
+    "rom_offset_rule": "rom_offset = payload_offset + 0x0A00",
+    "zh": "所有 patches[].offset 都是 payload 坐标（327,680 B 镜像，已剔除 0x0A00 的 NVGI 头）。在完整容器/dump 上编辑时加 0x0A00。上游 xmm2333 的坐标是本卡坐标 -0x0A00，别混。",
+    "en": "All patches[].offset are payload coordinates (the 327,680-byte image, NVGI header removed). Add 0x0A00 when editing the full container/dump."
+  },
+
+  "checksum_rule": {
+    "type": "prefix_accumulating_zero_sum",
+    "zh": "每个块尾那 1 个字节不属于被求和的前缀：payload[tail] = (-sum(payload[0:tail])) & 0xFF。三个块尾必须按偏移升序依次重算——后一个块的前缀包含前一个刚改好的块尾字节，一次算错，后面全错。",
+    "en": "The tail byte itself is NOT part of the summed prefix: payload[tail] = (-sum(payload[0:tail])) & 0xFF. Recompute the three tails in ascending order; each later prefix includes the already-corrected earlier tail byte.",
+    "formula": "payload[tail] = (-sum(payload[0:tail])) & 0xFF",
+    "evaluation_order": "ascending tail offset",
+    "tail_byte_count": 1,
+    "tails": [
+      { "name": "block1", "offset": 58367, "offset_hex": "0x0E3FF", "base_byte": "0x6F", "target_byte": "0x37" },
+      { "name": "block2", "offset": 253439, "offset_hex": "0x3DDFF", "base_byte": "0x7E", "target_byte": "0x1B" },
+      { "name": "block3", "offset": 327679, "offset_hex": "0x4FFFF", "base_byte": "0xFF", "target_byte": "0x73" }
+    ],
+    "base_is_already_zero_sum": {
+      "block1": true,
+      "block2": true,
+      "block3": false,
+      "zh": "原厂 4f 基座的前两个块本就归零（0x6F+0x91=0x100、0x7E+0x82=0x100），第三个块尾是 0xFF、前缀和 0x8D——残差 0x8C，本来就没归零。定稿把它写成 0x73 使前缀和归零，这是唯一一处「顺手修正」的块尾。",
+      "en": "The stock 4f base is already zero-sum on the first two blocks; the third tail is 0xFF with prefix sum 0x8D (residual 0x8C, never zeroed). The final image writes 0x73, which zeroes it — the only tail fixed 'on the side'."
+    }
+  },
+
+  "patches": [
+    {
+      "id": "p01",
+      "offset": 29837,
+      "offset_hex": "0x0748D",
+      "rom_offset": 32397,
+      "rom_offset_hex": "0x07E8D",
+      "length": 2,
+      "old_hex": "7807",
+      "new_hex": "c409",
+      "decoded": { "type": "u16", "old": 1912, "new": 2500 },
+      "label": "Image0/P 表 最高频 TLV 声明频率（4 处之一）",
+      "label_en": "Image0 / P-table max-clock TLV declaration (1 of 4)",
+      "confidence": "high",
+      "note": "四处在 0x0748D/0x074F9/0x07514/0x0752F 全等，必须同改；这是 max.sm 落到 2497 的来源（2500 按 7.5 MHz 栅格取整）"
+    },
+    {
+      "id": "p02",
+      "offset": 29945,
+      "offset_hex": "0x074F9",
+      "rom_offset": 32505,
+      "rom_offset_hex": "0x07EF9",
+      "length": 2,
+      "old_hex": "7807",
+      "new_hex": "c409",
+      "decoded": { "type": "u16", "old": 1912, "new": 2500 },
+      "label": "Image0/P 表 最高频 TLV 声明频率（4 处之二）",
+      "label_en": "Image0 / P-table max-clock TLV declaration (2 of 4)",
+      "confidence": "high",
+      "note": "与 p01 全等"
+    },
+    {
+      "id": "p03",
+      "offset": 29972,
+      "offset_hex": "0x07514",
+      "rom_offset": 32532,
+      "rom_offset_hex": "0x07F14",
+      "length": 2,
+      "old_hex": "7807",
+      "new_hex": "c409",
+      "decoded": { "type": "u16", "old": 1912, "new": 2500 },
+      "label": "Image0/P 表 最高频 TLV 声明频率（4 处之三）",
+      "label_en": "Image0 / P-table max-clock TLV declaration (3 of 4)",
+      "confidence": "high",
+      "note": "与 p01 全等"
+    },
+    {
+      "id": "p04",
+      "offset": 29999,
+      "offset_hex": "0x0752F",
+      "rom_offset": 32559,
+      "rom_offset_hex": "0x07F2F",
+      "length": 2,
+      "old_hex": "7807",
+      "new_hex": "c409",
+      "decoded": { "type": "u16", "old": 1912, "new": 2500 },
+      "label": "Image0/P 表 最高频 TLV 声明频率（4 处之四）",
+      "label_en": "Image0 / P-table max-clock TLV declaration (4 of 4)",
+      "confidence": "high",
+      "note": "与 p01 全等"
+    },
+    {
+      "id": "p05",
+      "offset": 199459,
+      "offset_hex": "0x30B23",
+      "rom_offset": 202019,
+      "rom_offset_hex": "0x31523",
+      "length": 2,
+      "old_hex": "7e01",
+      "new_hex": "7102",
+      "decoded": { "type": "u16", "old": 382, "new": 625 },
+      "label": "ENTRY0_Q（= 声明时钟 / 4）",
+      "label_en": "ENTRY0_Q (= declared clock / 4)",
+      "confidence": "high",
+      "note": "382 = 1530/4，625 = 2500/4；跟随 XBAR/SYS 同步"
+    },
+    {
+      "id": "p06",
+      "offset": 199534,
+      "offset_hex": "0x30B6E",
+      "rom_offset": 202094,
+      "rom_offset_hex": "0x3156E",
+      "length": 4,
+      "old_hex": "20054801",
+      "new_hex": "c4097102",
+      "decoded": { "type": "u16[2]", "old": [1312, 328], "new": [2500, 625] },
+      "label": "GPC_HDR 静态表（时钟, 时钟/4）对",
+      "label_en": "GPC_HDR static pair (clock, clock/4)",
+      "confidence": "high",
+      "note": "只影响 Applications / Max Clocks 上报，不改真跑"
+    },
+    {
+      "id": "p07",
+      "offset": 199575,
+      "offset_hex": "0x30B97",
+      "rom_offset": 202135,
+      "rom_offset_hex": "0x31597",
+      "length": 4,
+      "old_hex": "fa857e01",
+      "new_hex": "c4897102",
+      "decoded": { "type": "u16[2]", "old": [34298, 382], "new": [35268, 625] },
+      "label": "XBAR 静态表（0x8000|时钟, 时钟/4）",
+      "label_en": "XBAR static pair (0x8000|clock, clock/4)",
+      "confidence": "high",
+      "note": "低 16 位是 0x8000 标志位或上时钟：0x85FA-0x8000=1530，0x89C4-0x8000=2500。所以新值读 2500/625，不是 478"
+    },
+    {
+      "id": "p08",
+      "offset": 199616,
+      "offset_hex": "0x30BC0",
+      "rom_offset": 202176,
+      "rom_offset_hex": "0x315C0",
+      "length": 4,
+      "old_hex": "20054801",
+      "new_hex": "c4097102",
+      "decoded": { "type": "u16[2]", "old": [1312, 328], "new": [2500, 625] },
+      "label": "GPC_R1 静态表（时钟, 时钟/4）对",
+      "label_en": "GPC_R1 static pair (clock, clock/4)",
+      "confidence": "high",
+      "note": "与 p06 同型，只影响上报"
+    },
+    {
+      "id": "p09",
+      "offset": 199657,
+      "offset_hex": "0x30BE9",
+      "rom_offset": 202217,
+      "rom_offset_hex": "0x315E9",
+      "length": 4,
+      "old_hex": "fa857e01",
+      "new_hex": "c4897102",
+      "decoded": { "type": "u16[2]", "old": [34298, 382], "new": [35268, 625] },
+      "label": "SYS 静态表（0x8000|时钟, 时钟/4）",
+      "label_en": "SYS static pair (0x8000|clock, clock/4)",
+      "confidence": "high",
+      "note": "与 XBAR 同改，两域一致"
+    },
+    {
+      "id": "p10",
+      "offset": 202466,
+      "offset_hex": "0x316E2",
+      "rom_offset": 205026,
+      "rom_offset_hex": "0x320E2",
+      "length": 4,
+      "old_hex": "c06e8f49",
+      "new_hex": "807e9c49",
+      "decoded": { "type": "f32", "old": 1175000.0, "new": 1282000.0, "unit": "uV" },
+      "label": "VFE 轨道范围声明 max（{min,max} 对的 max 项，min 在 0x316DE）",
+      "label_en": "VFE rail-range declaration, max half of the pair at 0x316DE/0x316E2",
+      "confidence": "high",
+      "note": "源日志原文 `轨道范围声明 {min, max} | 0x316DE / 0x316E2 | 450,000 / 1,175,000`；语义有出处，不是 unknown"
+    },
+    {
+      "id": "p11",
+      "offset": 202639,
+      "offset_hex": "0x3178F",
+      "rom_offset": 205199,
+      "rom_offset_hex": "0x3218F",
+      "length": 8,
+      "old_hex": "803e7a4970768249",
+      "new_hex": "4054894960b39b49",
+      "decoded": {
+        "type": "f32[2]",
+        "old": [1025000.0, 1068750.0],
+        "new": [1125000.0, 1275500.0],
+        "unit": "uV",
+        "fields": ["eq0.lo", "eq0.hi"]
+      },
+      "label": "VFE slot0（NVVDD 核心轨）eq0 的 lo / hi 下界与上界",
+      "label_en": "VFE slot0 (NVVDD core rail) eq0 lo / hi",
+      "confidence": "high",
+      "note": "slot0 的 f32 四元组是非 4 字节对齐的 0x3178F/0x31793/0x31797/0x3179B = {lo, hi, c0, 斜率}。hi 抬到 1,275,500 后高于电压栅格顶（1,243,750），>62.5 ℃ 时不再从 r127 退到 r126"
+    },
+    {
+      "id": "p12",
+      "offset": 202647,
+      "offset_hex": "0x31797",
+      "rom_offset": 205207,
+      "rom_offset_hex": "0x32197",
+      "length": 4,
+      "old_hex": "1e248b49",
+      "new_hex": "80789d49",
+      "decoded": { "type": "f32", "old": 1139843.75, "new": 1290000.0, "unit": "uV", "field": "eq0.c0" },
+      "label": "VFE slot0 的 eq0 常数项 c0",
+      "label_en": "VFE slot0 eq0 constant term c0",
+      "confidence": "high",
+      "note": "源日志 `slot0 四元组（f32，0x3178F..0x3179B，非 4 字节对齐）| 1,025,000 / 1,068,750 / 1,139,843.75 / -1,093.75`"
+    },
+    {
+      "id": "p13",
+      "offset": 202652,
+      "offset_hex": "0x3179C",
+      "rom_offset": 205212,
+      "rom_offset_hex": "0x3219C",
+      "length": 3,
+      "old_hex": "b888c4",
+      "new_hex": "00c8c2",
+      "decoded": { "type": "f32", "old": -1093.75, "new": -100.0, "unit": "uV/degC", "field": "eq0.c1" },
+      "label": "VFE slot0 eq0 的温度退压斜率（f32 落在 0x3179B，本补丁只动其 3 个高位字节）",
+      "label_en": "VFE slot0 eq0 temperature-derating slope (the f32 lives at 0x3179B; this patch rewrites 3 of its 4 bytes)",
+      "confidence": "medium",
+      "note": "字节层面铁证：0x3179B..0x3179E 旧 00 B8 88 C4 = -1093.75，新 00 00 C8 C2 = -100.0。低字节 00 未变故只需 3 字节。把它当 u32 读会得到 12,880,056 -> 12,765,184 这种没有量纲意义的数（那只是同一个浮点的位模式），不要按 u32 解读。斜率语义由 eq0 的 {lo,hi,c0,斜率} 结构推断，源文档没有直接点名这一个数，故 confidence=medium"
+    },
+    {
+      "id": "p14",
+      "offset": 202687,
+      "offset_hex": "0x317BF",
+      "rom_offset": 205247,
+      "rom_offset_hex": "0x321BF",
+      "length": 8,
+      "old_hex": "4054894940548949",
+      "new_hex": "60b39b4960b39b49",
+      "decoded": { "type": "f32[2]", "old": [1125000.0, 1125000.0], "new": [1275500.0, 1275500.0], "unit": "uV" },
+      "label": "VFE eq2 轨电压上限（三处全等的前两处：0x317BF / 0x317C3）",
+      "label_en": "VFE eq2 rail ceiling (first two of three identical copies)",
+      "confidence": "high",
+      "note": "eq2 = min(模型请求值, eq2)。出厂 1,125,000；中间镜像 1,206,250 / 1,243,750；定稿 1,275,500 —— 高于 VID 网格顶格 r127=1,243,750，所以定稿里 eq2 不再是约束"
+    },
+    {
+      "id": "p15",
+      "offset": 202695,
+      "offset_hex": "0x317C7",
+      "rom_offset": 205255,
+      "rom_offset_hex": "0x321C7",
+      "length": 4,
+      "old_hex": "40548949",
+      "new_hex": "60b39b49",
+      "decoded": { "type": "f32", "old": 1125000.0, "new": 1275500.0, "unit": "uV" },
+      "label": "VFE eq2 轨电压上限（第三处 0x317C7）",
+      "label_en": "VFE eq2 rail ceiling (third copy)",
+      "confidence": "high",
+      "note": "三处必须全等，否则 PMU 取到哪个都可能自我矛盾"
+    },
+    {
+      "id": "p16",
+      "offset": 202984,
+      "offset_hex": "0x318E8",
+      "rom_offset": 205544,
+      "rom_offset_hex": "0x322E8",
+      "length": 3,
+      "old_hex": "00ef44",
+      "new_hex": "401c45",
+      "decoded": { "type": "f32", "old": 1912.0, "new": 2500.0, "unit": "MHz", "field": "slot14.f2" },
+      "label": "VFE slot14 的频率钳位（f32 落在 0x318E7，本补丁动其 3 个高位字节）",
+      "label_en": "VFE slot14 frequency clamp (f32 at 0x318E7; 3 high bytes rewritten)",
+      "confidence": "high",
+      "note": "0x318E7..0x318EA 旧 00 00 EF 44 = 1912.0，新 00 40 1C 45 = 2500.0。⚠ 早期草案把这个数记作 2200.0（源日志 §14 的 0x45098000），定稿镜像里实际是 2500.0（与 P 表四处 2500、ENTRY0_Q 625 自洽）。抬它只改 max.sm 上报，不抬真跑天花"
+    },
+    {
+      "id": "p17",
+      "offset": 203055,
+      "offset_hex": "0x3192F",
+      "rom_offset": 205615,
+      "rom_offset_hex": "0x3232F",
+      "length": 8,
+      "old_hex": "000000004c10253c",
+      "new_hex": "43798cc4355e3a3c",
+      "decoded": {
+        "type": "f32[2]",
+        "old": [0.0, 0.010074686259031296],
+        "new": [-1123.7894287109375, 0.011374999769032001],
+        "fields": ["eq17.c0", "eq17.c1"]
+      },
+      "label": "VFE eq17 的常数项 c0（0x3192F）与一次项 c1（0x31933）",
+      "label_en": "VFE eq17 constant c0 (0x3192F) and linear term c1 (0x31933)",
+      "confidence": "high",
+      "note": "8 字节正好覆盖两个完整 f32：c0 与 c1。c1 就是历次抬阶梯顶的那个杠杆（源日志 `c1 @0x31933 = 0.0114 <- 历次改的就是这个`）。8 字节之后的 0x31937 是 c2，本补丁不动它（c2 仍为 -3.653185309815399e-09）。源日志 `_mk_vtop.py` 记 c0 基准 -1093.7894，那是另一张中间镜像的值"
+    },
+    {
+      "id": "p18",
+      "offset": 207503,
+      "offset_hex": "0x32A8F",
+      "rom_offset": 210063,
+      "rom_offset_hex": "0x3348F",
+      "length": 8,
+      "old_hex": "e0930400e0930400",
+      "new_hex": "d0dd0600d0dd0600",
+      "decoded": { "type": "u32[2]", "old": [300000, 300000], "new": [450000, 450000], "unit": "mW", "fields": ["power.rated", "power.max"] },
+      "label": "功耗行 rated + max（两个 u32 一起写）",
+      "label_en": "Power row rated + max (both u32 together)",
+      "confidence": "high",
+      "note": "只改一个会被取更保守的那个，等于没改；0x32A8F/0x32A93 在完整容器里是 0x3348F/0x33493"
+    }
+  ],
+
+  "applies_only_to": {
+    "version_string": "88.00.4F.00.09",
+    "payload_length": 327680,
+    "sha256": "7477117852ba053331915b5bc8c6bb278ebfb69cda6631b95916c13340e93cf3",
+    "zh": "只对 88.00.4F.00.09 / 327,680 B / sha256 74771178... 的基座成立。基座 sha256 不匹配就必须停手——坐标体系是逐字节验证过的，不是靠版本串推断的。",
+    "en": "Only valid on a 88.00.4F.00.09 / 327,680 B base whose sha256 starts 74771178. Any other base: stop."
+  },
+
+  "not_for": {
+    "version_string": "88.00.13.00.02",
+    "payload_length": 323584,
+    "zh": "本卡物理 EEPROM 是 88.00.13.00.02（2017-06-28，镜像 323,584 B），那是另一套封装：块边界不同、前缀和不为 0，同批字段在别处（1912×4 @ 0x7459/0x74C7/0x74E3/0x74FD、1912.0 @ 0x312CE、300000 @ 0x3240A/0x3240E）。builder 识别到 13 基座会直接拒绝。见 docs/11-base-image-4f-vs-13.md。",
+    "en": "This card's physical EEPROM is 88.00.13.00.02 (323,584 B) — a different container with different block boundaries and non-zero prefix sums. The builder refuses it; see docs/11."
+  },
+
+  "verified_on": {
+    "method": "apply all 18 patches to the base payload, recompute the three tails in ascending order, compare sha256",
+    "base_sha256": "7477117852ba053331915b5bc8c6bb278ebfb69cda6631b95916c13340e93cf3",
+    "result_sha256": "9d671da504ce8376fc67d0b78b36622e06c43ccd1f97c74b24e36253c35a726c",
+    "exact_match": true,
+    "staged_blob_source": "_restore14251_stage.log:2 (staged 0003, sha_ok=True)"
+  },
+
+  "risk": {
+    "zh": "18 条补丁全是纯数据字段；把它们打到 88.00.13.00.02 或任何别的基座上会得到一张坐标全错的镜像，而「能加载」不等于「能跑」——这张卡上见过 POST 失败与擦空（docs/08）。定位靠 sha256，不靠版本串。写入方式仍走注册表覆盖（0 字节写 flash），物理刷写不在本仓库范围内。",
+    "en": "These are pure data-field patches. Applying them to any base other than the verified sha256 yields a wrong-coordinate image; 'it loads' is not 'it runs'. Verify the base by sha256, not by the version string. Keep using the registry override (0 bytes to flash); physical flashing is out of scope."
+  }
+}

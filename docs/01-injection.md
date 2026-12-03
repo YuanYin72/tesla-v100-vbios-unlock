@@ -12,8 +12,13 @@ blob 塞进去，于是驱动/PMU 看到的是改过的功耗行、VFE 电压阶
 
 ### Windows
 
-1. 把你自己 dump 的镜像按 payload 规则裁好（`rom[0x0A00:0x50A00]`，本卡 = 327680 字节），
-   或用 `tools/build_payload.py` 生成（见 `examples/`）。产物示例名 `payload.bin`。
+1. 准备 payload：**基座必须是 `88.00.4F.00.09`**——本卡物理 EEPROM 是 `88.00.13.00.02`，
+   **dump 出来的是 13，不是 4f**（见 [`11-base-image-4f-vs-13.md`](11-base-image-4f-vs-13.md)）。
+   拿到 4f 容器后切 `rom[0x0A00:0x50A00]`（327,680 B），或用
+   [`../tools/build_4f_payload.py`](../tools/build_4f_payload.py) 按
+   [`../firmware/4f-ladp20.patch.json`](../firmware/4f-ladp20.patch.json) 重建定稿镜像并核对
+   sha256（见 [`10-firmware-patch.md`](10-firmware-patch.md)）。只改功耗行的轻量路线可用
+   `tools/build_payload.py`。产物示例名 `payload.bin`。
 2. 写入**适配器 Class 键**的 `vbios`（REG_BINARY）：
    `HKLM\SYSTEM\CurrentControlSet\Control\Class\{4d36e968-e325-11ce-bfc1-08002be10318}\NNNN`
    （`NNNN` 是匹配 `VEN_10DE` 的那个子键，脚本会自动找）。
@@ -70,5 +75,6 @@ blob 塞进去，于是驱动/PMU 看到的是改过的功耗行、VFE 电压阶
 ## 安全 / Safety
 
 - BAR0 直写、注册表写入都是**高权限、可致不稳**的操作。只在你自己能承受变砖的机器上做。
-- 只对你**自己 dump 的**镜像操作。不要用来历不明的镜像。
+- 只对你**验证过 sha256** 的镜像操作（4f 基座 `74771178…`，定稿 `9d671da5…`）。不要用来历
+  不明的镜像，也不要拿 4f 的坐标去改 13 的镜像（见 `docs/11`）。
 - 先读 `docs/09-verification.md` 与 `docs/08-flashing-lessons.md`。

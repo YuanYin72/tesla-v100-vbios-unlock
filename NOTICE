@@ -24,6 +24,15 @@ This repository contains **no** NVIDIA firmware, no vBIOS image (.rom/.bin), no
 driver package, no DLL and no other proprietary binary. Every script operates
 only on an image **you dump yourself**. Nothing here is directly flashable.
 
+本仓库含补丁清单，不含固件 / Patch manifest, not firmware
+------------------------------------------------
+`firmware/4f-ladp20.patch.json` 是**补丁清单**：18 条字节偏移 + old/new + 校验和规则，配
+`tools/build_4f_payload.py` 从 `88.00.4F.00.09` 基座重建定稿镜像。它**不含任何固件字节**；
+基座要你自己取得。另外请注意：本卡物理 EEPROM 是 `88.00.13.00.02`，与 4f 是**两套固件**
+（块边界、字段坐标都不同，见 `docs/11-base-image-4f-vs-13.md`）。
+The manifest carries patch bytes and a checksum rule — no image. The 4f base must come from
+elsewhere; the card's physical EEPROM is `88.00.13.00.02`, a different firmware (see docs/11).
+
 第三方 / Third party
 ------------------------------------------------
 见 THIRD_PARTY_NOTICES.md。本仓库不 vendor、不摘抄任何第三方源码或 license 正文，
