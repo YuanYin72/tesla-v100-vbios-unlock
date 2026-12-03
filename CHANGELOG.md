@@ -2,7 +2,18 @@
 
 遵循语义化版本 / Semantic Versioning.
 
-## [0.2.0] — 2026-12-XX 补丁清单与基座澄清 / Patch manifest & base image
+## [0.2.1] — 2026-12-03 基座镜像落地 / Base-image mirror goes live
+
+`docs/11` §3 的占位链接换成真实可访问的分享：个人 OneDrive 文件夹级链接，**仅查看、无密码、
+不过期、可随时撤销**，内含 `NVIDIA.TeslaV100SXM2.16384.180326.rom` + `INFO.txt` + `SHA256SUMS.txt`。
+匿名验证通过（无登录墙，三个文件可见、可下载）。TechPowerUp 渠道改为「未提交」并说明原因：
+TPU 收录要求用 GPU-Z 从本机提取上传，而研究用那张卡物理固件是 `88.00.13.00.02`，
+无法如实以「本机 dump」名义提交。
+`docs/11` §3 now carries a live, anonymously verified view-only mirror link; the TechPowerUp route is
+marked not-submitted, with the reason (their intake uploads the BIOS of the card in that machine,
+and the study card is physically 13).
+
+## [0.2.0] — 2026-12-03 补丁清单与基座澄清 / Patch manifest & base image
 
 把「定稿镜像到底改了什么」从一句结论变成**可精确重建的补丁清单**，同时把 4f 与 13 的关系
 写清楚（此前只在内部记录里，容易误读成「dump 自己的卡就能打」）。

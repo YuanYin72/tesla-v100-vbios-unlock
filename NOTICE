@@ -33,6 +33,17 @@ only on an image **you dump yourself**. Nothing here is directly flashable.
 The manifest carries patch bytes and a checksum rule — no image. The 4f base must come from
 elsewhere; the card's physical EEPROM is `88.00.13.00.02`, a different firmware (see docs/11).
 
+临时镜像 / Interim mirror (outside this repository)
+------------------------------------------------
+为了让复现今天就能做，仓库文档指向一份**仓库之外**的个人 OneDrive 分享（见
+`docs/11-base-image-4f-vs-13.md` §3）。该镜像里是 NVIDIA 专有固件本体，托管目的仅为
+复现补丁清单，**收到权利方通知即撤**；链接为仅查看、可随时撤销，撤销后本页与文档会
+改成「请自行从 4f 板卡 dump」。本仓库自身仍然不含任何二进制固件。
+The docs point at a view-only personal OneDrive share that lives OUTSIDE this repository,
+so that the rebuild is reproducible today. That mirror contains NVIDIA's proprietary
+firmware and is taken down on any rights-holder request; the repository itself still
+contains no firmware binaries.
+
 第三方 / Third party
 ------------------------------------------------
 见 THIRD_PARTY_NOTICES.md。本仓库不 vendor、不摘抄任何第三方源码或 license 正文，

@@ -123,6 +123,8 @@ frequency, native DLSS.
 #    nvflash --save backup.rom   或 GPU-Z → Save BIOS
 
 # 1) 先取得 88.00.4F.00.09 基座镜像（本卡物理是 13，dump 不出来；见 docs/11）
+#    临时镜像（仅查看、无过期、可随时撤销，内含 rom + INFO.txt + SHA256SUMS.txt）：
+#      https://1drv.ms/f/c/34382ed3f748f7a5/IgCRSygt_icKTIRASb5l5MMnATovM1ODfkfRyYcH64bGdOQ?e=FFqZj8
 #    然后按补丁清单重建定稿 payload，并对 sha256：
 python tools\build_4f_payload.py --rom  STOCK_4F.rom  --out ..\payload.bin `
     --expect 9d671da504ce8376fc67d0b78b36622e06c43ccd1f97c74b24e36253c35a726c

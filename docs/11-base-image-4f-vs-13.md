@@ -41,13 +41,17 @@ false for this card; the 4f base has to come from elsewhere.
 
 ## 3. 4f 基座从哪来 / Getting a 4f base
 
-本仓库**不分发任何固件**。取得 `88.00.4F.00.09` 基座有三条正当途径，无论哪条，**打补丁前先核对 sha256**：
+本仓库**不分发任何固件**，但提供一份可校验的临时镜像，让「重建定稿 payload」这件事今天就能做。取得 `88.00.4F.00.09` 基座有三条路，无论哪条，**打补丁前先核对 sha256**：
 
 | 途径 / route | 说明 / how | 状态 / status |
 |---|---|---|
 | A. 自己 dump 一块本来就是 4f 的板卡 | `GPU-Z → Save BIOS`，或 `nvflash --save out.rom`（需先卸载驱动） | 随时可行 |
-| B. TechPowerUp vBIOS 数据库 | 核实之日其 Tesla V100 仅 3 条且全为 PCIe（`88.00.48.00.02` 32G、`88.00.1A.00.03` 16G ×2），**无 SXM2、无 4F.00.09**；正在提交收录 | `<TPU 链接待补>` |
-| C. 本项目临时镜像 | 仅在 TPU 收录前用于保持可复现：**仅限知道链接者可访问、可随时撤销**；镜像内含 NVIDIA 专有固件，收到权利方通知即撤 | `<镜像链接待补>` |
+| B. 本项目临时镜像（OneDrive） | 文件夹级分享，**仅查看、无密码、个人账户链接不带过期**，可随时撤销。内含 `NVIDIA.TeslaV100SXM2.16384.180326.rom` + `INFO.txt` + `SHA256SUMS.txt` | <https://1drv.ms/f/c/34382ed3f748f7a5/IgCRSygt_icKTIRASb5l5MMnATovM1ODfkfRyYcH64bGdOQ?e=FFqZj8> |
+| C. TechPowerUp vBIOS 数据库 | 核实之日其 Tesla V100 仅 3 条且全为 PCIe（`88.00.48.00.02` 32G、`88.00.1A.00.03` 16G ×2），**无 SXM2、无 4F.00.09**。未走该渠道：TPU 的收录要求用 GPU-Z 从本机提取上传，而研究用这张卡物理是 13，无法如实以「本机 dump」提交 | 未提交 / not submitted |
+
+> 镜像说明：链接指向的是**个人 OneDrive 账号下的分享**，URL 里带有该账号的不透明 ID；
+> 文件本身是 NVIDIA 专有固件，仅为复现补丁清单而托管，**收到权利方通知即撤**。
+> 撤销后本页会改成「镜像已撤，请走途径 A 自行 dump」。
 
 核对命令 / verify:
 
@@ -69,10 +73,13 @@ sha256sum STOCK_4F.rom
 > 往第三方 BIOS 数据库投稿时请如实写明：这份 4f 镜像**不是**研究所用那张卡的物理固件
 > （那张卡物理是 `88.00.13.00.02`），否则来源声明就是假的。
 
-**English.** No firmware ships in this repo. Get the 4f base by dumping a board that actually is
-4f, from TechPowerUp once listed, or from the temporary mirror — and verify the container/payload
-sha256 before patching. If you submit a BIOS to a third-party archive, state truthfully that it is
-not the physical firmware of the study card (that one reports 88.00.13.00.02).
+**English.** No firmware ships inside this repo. Today the practical routes are: dump a board that
+actually is 4f, or use the interim mirror above (view-only link, no expiry, revocable at any time).
+TechPowerUp was not used: their intake requires GPU-Z to extract and upload the BIOS of the card in
+that machine, and the study card's physical firmware is 13 — so a 4f submission could not be
+described truthfully as "dumped from my card". Whichever route you use, verify the container/payload
+sha256 before patching, and if you ever submit a BIOS to a third-party archive, state honestly that
+the 4f image is not the study card's physical firmware (that one reports 88.00.13.00.02).
 
 ## 4. 13 的卡上还有两个可行选项 / Two honest options on a 13 card
 
